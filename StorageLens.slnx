@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/StorageLens.App/StorageLens.App.csproj" />
+    <Project Path="src/StorageLens.Core/StorageLens.Core.csproj" />
+    <Project Path="src/StorageLens.Windows/StorageLens.Windows.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/StorageLens.Core.Tests/StorageLens.Core.Tests.csproj" />
+    <Project Path="tests/StorageLens.Windows.Tests/StorageLens.Windows.Tests.csproj" />
+  </Folder>
+</Solution>

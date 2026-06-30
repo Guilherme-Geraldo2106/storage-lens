@@ -1,0 +1,14 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Color x:Key="BackgroundColor">#FF202020</Color>
+    <Color x:Key="SurfaceColor">#FF2D2D2D</Color>
+    <Color x:Key="BorderColor">#FF3D3D3D</Color>
+    <Color x:Key="TextPrimaryColor">#FFF5F5F5</Color>
+    <Color x:Key="TextSecondaryColor">#FFB0B0B0</Color>
+    <Color x:Key="AccentColor">#FF60CDFF</Color>
+    <Color x:Key="AccentHoverColor">#FF4CC2FF</Color>
+    <Color x:Key="DangerColor">#FFFF6B57</Color>
+    <Color x:Key="CardShadowColor">#44000000</Color>
+    <Color x:Key="ProgressTrackColor">#FF404040</Color>
+    <Color x:Key="HeaderColor">#FF252525</Color>
+</ResourceDictionary>

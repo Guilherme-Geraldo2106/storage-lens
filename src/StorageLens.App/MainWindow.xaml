@@ -1,0 +1,288 @@
+<Window x:Class="StorageLens.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:StorageLens.App.ViewModels"
+        xmlns:models="clr-namespace:StorageLens.Core.Models;assembly=StorageLens.Core"
+        Title="Storage Lens"
+        MinWidth="960"
+        MinHeight="640"
+        Width="1280"
+        Height="800"
+        Background="{StaticResource BackgroundBrush}">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Cabeçalho -->
+        <Grid Grid.Row="0" Margin="0,0,0,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="&#xE7F4;"
+                           FontFamily="Segoe Fluent Icons"
+                           FontSize="28"
+                           Foreground="{StaticResource AccentBrush}"
+                           Margin="0,0,12,0" />
+                <TextBlock Text="Storage Lens"
+                           FontSize="24"
+                           FontWeight="SemiBold"
+                           Foreground="{StaticResource TextPrimaryBrush}"
+                           VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <CheckBox Content="Tema escuro"
+                          IsChecked="{Binding IsDarkTheme}"
+                          Foreground="{StaticResource TextPrimaryBrush}"
+                          VerticalAlignment="Center"
+                          Margin="0,0,12,0" />
+                <Button Content="Selecionar pasta"
+                        Style="{StaticResource PrimaryButtonStyle}"
+                        Command="{Binding SelectFolderCommand}" />
+            </StackPanel>
+        </Grid>
+
+        <!-- Cards de unidade -->
+        <Grid Grid.Row="1" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}" Margin="0,0,8,0">
+                <StackPanel>
+                    <TextBlock Text="Unidade" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
+                    <TextBlock Text="{Binding DriveName}" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="1" Style="{StaticResource CardBorderStyle}" Margin="4,0">
+                <StackPanel>
+                    <TextBlock Text="Total" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
+                    <TextBlock Text="{Binding TotalSpaceText}" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="2" Style="{StaticResource CardBorderStyle}" Margin="4,0">
+                <StackPanel>
+                    <TextBlock Text="Utilizado no volume" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
+                    <TextBlock Text="{Binding UsedSpaceText}" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
+                    <TextBlock Text="{Binding UsedPercentageText}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="3" Style="{StaticResource CardBorderStyle}" Margin="8,0,0,0">
+                <StackPanel>
+                    <TextBlock Text="Livre / Selecionado" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
+                    <TextBlock Text="{Binding FreeSpaceText}" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
+                    <TextBlock Text="{Binding SelectedSpaceText, StringFormat='Recuperável: {0}'}"
+                               Foreground="{StaticResource AccentBrush}" FontSize="12" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- Resumo da análise -->
+        <Grid Grid.Row="2" Margin="0,0,0,12"
+              Visibility="{Binding ShowScanSummary, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}" Margin="0,0,8,0">
+                <StackPanel>
+                    <TextBlock Text="Arquivos analisados" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
+                    <TextBlock Text="{Binding AnalyzedSpaceText}" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="1" Style="{StaticResource CardBorderStyle}" Margin="4,0">
+                <StackPanel ToolTip="{Binding UnaccountedSpaceTooltip}">
+                    <TextBlock Text="{Binding UnaccountedSpaceLabel}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
+                    <TextBlock Text="{Binding UnaccountedSpaceText}" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="2" Style="{StaticResource CardBorderStyle}" Margin="4,0">
+                <StackPanel>
+                    <TextBlock Text="Pastas ou itens inacessíveis" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding InaccessibleItemsText}" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="3" Style="{StaticResource CardBorderStyle}" Margin="4,0">
+                <StackPanel>
+                    <TextBlock Text="Reparse points ignorados" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding ReparsePointsText}" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- Barra de ocupação -->
+        <StackPanel Grid.Row="3" Margin="0,0,0,12">
+            <ProgressBar Value="{Binding DriveUsedPercentage}" Maximum="100" Height="8" />
+        </StackPanel>
+
+        <!-- Progresso da análise -->
+        <Border Grid.Row="4"
+                Style="{StaticResource CardBorderStyle}"
+                Margin="0,0,0,12"
+                Visibility="{Binding IsScanning, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="{Binding ScanProgressText}"
+                               Foreground="{StaticResource TextPrimaryBrush}"
+                               TextTrimming="CharacterEllipsis" />
+                    <ProgressBar IsIndeterminate="{Binding IsScanProgressIndeterminate}"
+                                 Value="{Binding ScanProgressValue}"
+                                 Maximum="100"
+                                 Margin="0,8,0,0" />
+                </StackPanel>
+                <Button Grid.Column="1"
+                        Content="Cancelar"
+                        Style="{StaticResource SecondaryButtonStyle}"
+                        Command="{Binding CancelScanCommand}"
+                        VerticalAlignment="Center"
+                        Margin="12,0,0,0" />
+            </Grid>
+        </Border>
+
+        <!-- Filtros e navegação -->
+        <Border Grid.Row="5" Style="{StaticResource CardBorderStyle}" Margin="0,0,0,12">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <WrapPanel Grid.Row="0" Grid.Column="0" VerticalAlignment="Center">
+                    <Button Content="&#xE72B; Voltar"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            Command="{Binding NavigateBackCommand}"
+                            IsEnabled="{Binding CanNavigateBack}"
+                            FontFamily="Segoe Fluent Icons, Segoe UI"
+                            Margin="0,0,8,8" />
+                    <TextBlock Text="{Binding CurrentPath}"
+                               VerticalAlignment="Center"
+                               Foreground="{StaticResource TextSecondaryBrush}"
+                               TextTrimming="CharacterEllipsis"
+                               MaxWidth="400"
+                               Margin="0,0,16,8" />
+                    <TextBlock Text="Nome:" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,4,8" />
+                    <TextBox Width="120" Text="{Binding NameFilter, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,12,8" />
+                    <TextBlock Text="Extensão:" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,4,8" />
+                    <TextBox Width="100" Text="{Binding ExtensionFilter, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,12,8"
+                             ToolTip="Ex: .tmp, .log" />
+                    <TextBlock Text="Tamanho mín. (bytes):" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,4,8" />
+                    <TextBox Width="100" Text="{Binding MinimumSizeText, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,12,8" />
+                    <TextBlock Text="Tipo:" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,4,8" />
+                    <ComboBox Width="120" Margin="0,0,12,8"
+                              SelectedItem="{Binding TypeFilter}">
+                        <models:ItemTypeFilter>All</models:ItemTypeFilter>
+                        <models:ItemTypeFilter>FilesOnly</models:ItemTypeFilter>
+                        <models:ItemTypeFilter>FoldersOnly</models:ItemTypeFilter>
+                    </ComboBox>
+                    <TextBlock Text="Ordenar:" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,4,8" />
+                    <ComboBox Width="140" Margin="0,0,8,8"
+                              SelectedItem="{Binding SortField}">
+                        <models:SortField>Size</models:SortField>
+                        <models:SortField>Name</models:SortField>
+                        <models:SortField>LastWriteTime</models:SortField>
+                        <models:SortField>LastAccessTime</models:SortField>
+                    </ComboBox>
+                    <CheckBox Content="Decrescente"
+                              IsChecked="{Binding SortDescending}"
+                              Foreground="{StaticResource TextPrimaryBrush}"
+                              VerticalAlignment="Center"
+                              Margin="0,0,12,8" />
+                    <Button Content="Limpar filtros"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            Command="{Binding ClearFiltersCommand}"
+                            Margin="0,0,0,8" />
+                </WrapPanel>
+                <TextBlock Grid.Row="1" Grid.Column="0"
+                           Text="* A data de último acesso pode não refletir o uso real — o Windows nem sempre atualiza esse metadado."
+                           Foreground="{StaticResource TextSecondaryBrush}"
+                           FontSize="11"
+                           FontStyle="Italic"
+                           Margin="0,8,0,0" />
+            </Grid>
+        </Border>
+
+        <!-- Resultados -->
+        <DataGrid Grid.Row="6"
+                  ItemsSource="{Binding VisibleItems}"
+                  SelectedItem="{Binding SelectedItem}"
+                  MouseDoubleClick="DataGrid_MouseDoubleClick">
+            <DataGrid.ContextMenu>
+                <ContextMenu>
+                    <MenuItem Header="Abrir no Explorador"
+                              Command="{Binding OpenInExplorerCommand}"
+                              CommandParameter="{Binding SelectedItem}" />
+                    <MenuItem Header="Copiar caminho"
+                              Command="{Binding CopyPathCommand}"
+                              CommandParameter="{Binding SelectedItem}" />
+                    <MenuItem Header="Entrar na pasta"
+                              Command="{Binding NavigateIntoCommand}"
+                              CommandParameter="{Binding SelectedItem}" />
+                </ContextMenu>
+            </DataGrid.ContextMenu>
+            <DataGrid.Columns>
+                <DataGridTemplateColumn Header="" Width="40">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <CheckBox IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}"
+                                      HorizontalAlignment="Center" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn Header="Nome" Binding="{Binding Name}" Width="180" IsReadOnly="True" />
+                <DataGridTextColumn Header="Caminho" Binding="{Binding Path}" Width="*" IsReadOnly="True" />
+                <DataGridTextColumn Header="Tipo" Binding="{Binding ItemTypeDisplay}" Width="80" IsReadOnly="True" />
+                <DataGridTextColumn Header="Tamanho" Binding="{Binding FormattedSize}" Width="100" IsReadOnly="True" />
+                <DataGridTextColumn Header="Arquivos" Binding="{Binding FileCount}" Width="70" IsReadOnly="True" />
+                <DataGridTextColumn Header="Criação" Binding="{Binding CreationTime, StringFormat=dd/MM/yyyy HH:mm}" Width="130" IsReadOnly="True" />
+                <DataGridTextColumn Header="Modificação" Binding="{Binding LastWriteTime, StringFormat=dd/MM/yyyy HH:mm}" Width="130" IsReadOnly="True" />
+                <DataGridTextColumn Header="Último acesso" Binding="{Binding LastAccessTime, StringFormat=dd/MM/yyyy HH:mm}" Width="130" IsReadOnly="True" />
+                <DataGridTextColumn Header="%" Binding="{Binding SizePercentage}" Width="60" IsReadOnly="True" />
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!-- Barra inferior -->
+        <Border Grid.Row="7" Style="{StaticResource CardBorderStyle}" Margin="0,12,0,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding SelectionSummaryText}"
+                           VerticalAlignment="Center"
+                           Foreground="{StaticResource TextPrimaryBrush}" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <Button Content="&#xE74D; Mover para a Lixeira"
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            Command="{Binding MoveToRecycleBinCommand}"
+                            FontFamily="Segoe Fluent Icons, Segoe UI"
+                            Margin="0,0,8,0" />
+                    <Button Content="Excluir permanentemente"
+                            Style="{StaticResource DangerButtonStyle}"
+                            Command="{Binding DeletePermanentlyCommand}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
